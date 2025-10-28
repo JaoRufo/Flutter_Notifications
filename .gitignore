@@ -27,7 +27,9 @@ migrate_working_dir/
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
 .pub/
 /build/
@@ -43,3 +45,93 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ARQUIVOS SENSÍVEIS DO FIREBASE - NÃO COMMITAR!
+# Firebase configuration files
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+web/firebase-config.js
+macos/Runner/GoogleService-Info.plist
+
+# Firebase Functions
+functions/node_modules/
+functions/.env
+functions/.env.local
+functions/serviceAccountKey.json
+functions/firebase-debug.log
+functions/firestore-debug.log
+functions/ui-debug.log
+functions/firebase-adminsdk-*.json
+
+# Environment variables e configurações sensíveis
+.env
+.env.local
+.env.production
+.env.staging
+.env.development
+
+# API Keys e secrets
+lib/config/
+assets/config/
+*_config.dart
+*_secrets.dart
+*_keys.dart
+api_keys.dart
+secrets.dart
+
+# Android sensitive files
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/key.properties
+android/app/upload-keystore.jks
+android/app/key.jks
+android/app/release-keystore.jks
+android/app/debug-keystore.jks
+android/**/GeneratedPluginRegistrant.java
+android/.kotlin/
+
+# iOS sensitive files
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Runner.xcworkspace/xcshareddata/
+ios/Runner.xcodeproj/xcshareddata/
+ios/Flutter/ephemeral/
+
+# macOS
+macos/Pods/
+macos/Flutter/ephemeral/
+
+# Linux
+linux/flutter/ephemeral/
+
+# Windows
+windows/flutter/ephemeral/
+
+# Web
+web/firebase-messaging-sw.js
+
+# Logs e debug
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+
+# Exceptions to above rules
+!android/.gitkeep
+!ios/.gitkeep
