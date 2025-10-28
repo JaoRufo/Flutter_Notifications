@@ -1,11 +1,10 @@
-// main.dart
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'firebase_options.dart';
 import 'topic_selection_screen.dart';
 
-/// Handler para mensagens recebidas em background ou terminated
+/// Handler para mensagens em background ou terminated
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   print('Mensagem recebida em background: ${message.messageId}');
@@ -57,7 +56,7 @@ class _NotificationPageState extends State<NotificationPage> {
   Future<void> _initFirebaseMessaging() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-    // 1️⃣ Pedir permissão
+    // Permissão (Android 13+ e iOS)
     NotificationSettings settings = await messaging.requestPermission(
       alert: true,
       badge: true,
@@ -65,40 +64,44 @@ class _NotificationPageState extends State<NotificationPage> {
     );
     print('Permissão: ${settings.authorizationStatus}');
 
-    // 2️⃣ Pegar token inicial
+    // Token inicial
     String? token = await messaging.getToken();
     setState(() => _token = token ?? 'Sem token');
     print('Token inicial FCM: $_token');
 
-    // 3️⃣ Atualização de token
+    // Atualização de token
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
-      print('Token atualizado: $newToken');
       setState(() => _token = newToken);
+      print('Token atualizado: $newToken');
     });
 
-    // 4️⃣ Mensagens em foreground
+    // Foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       _handleMessage(message, 'Foreground');
     });
 
-    // 5️⃣ Mensagem inicial (terminated)
+    // Terminated
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) _handleMessage(initialMessage, 'Inicial');
 
-    // 6️⃣ Mensagens quando o app está em background
+    // Background
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       _handleMessage(message, 'Background');
     });
   }
 
   void _handleMessage(RemoteMessage message, String source) {
-    String notificationText =
-        '$source: ${message.notification?.title ?? 'Sem título'} -> ${message.notification?.body ?? 'Sem corpo'}';
-    print(notificationText);
-    setState(() => _messages.add(notificationText));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(notificationText)));
+    // Prioriza dados (data) para evitar crash
+    String title =
+        message.data['title'] ?? message.notification?.title ?? 'Sem título';
+    String body =
+        message.data['body'] ?? message.notification?.body ?? 'Sem corpo';
+
+    String text = '$source: $title -> $body';
+    print(text);
+
+    setState(() => _messages.add(text));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   @override
@@ -119,7 +122,7 @@ class _NotificationPageState extends State<NotificationPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => TopicSelectionScreen(),
+                    builder: (context) => const TopicSelectionScreen(),
                   ),
                 );
               },
